@@ -5,223 +5,613 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Madmany</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js?56"></script>
+
 <script src="https://cdn.tgads.space/assets/js/adexium-widget.min.js"></script>
 
 <style>
+
+* {
+    box-sizing: border-box;
+}
+
 body {
+    margin: 0;
+    padding: 20px;
     background: #101827;
     color: white;
-    font-family: Arial, sans-serif;
+    font-family: Tahoma, Arial, sans-serif;
     text-align: center;
-    padding: 20px;
 }
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.card {
+    background: #1d293b;
+    border: 1px solid #334155;
+    border-radius: 22px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+#coins {
+    font-size: 45px;
+    color: #ffcc00;
+    font-weight: bold;
+}
+
 button {
-    background: #059669;
-    color: white;
-    border: none;
-    padding: 18px;
-    margin: 10px 0;
-    border-radius: 12px;
     width: 100%;
-    font-size: 16px;
+    padding: 18px;
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
 }
+
 button:disabled {
     opacity: 0.5;
+    cursor: not-allowed;
 }
+
+.full {
+    background: #059669;
+}
+
+.push {
+    background: #2563eb;
+}
+
 #status {
-    background: #1d293b;
-    padding: 20px;
-    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #cbd5e1;
 }
+
+.success {
+    color: #4ade80 !important;
+}
+
+.error {
+    color: #f87171 !important;
+}
+
+small {
+    color: #94a3b8;
+}
+
 </style>
 </head>
 
 <body>
 
-<h2>تست شبکه Adexium</h2>
+<div class="container">
 
-<button id="fullNormal">
-    تست Interstitial عادی
-</button>
+    <h2>💎 Madmany</h2>
 
-<button id="fullReward">
-    تست Interstitial پاداش‌دار
-</button>
+    <p id="username">خوش آمدید</p>
 
-<button id="pushNormal">
-    تست Push عادی
-</button>
+    <div class="card">
 
-<button id="pushReward">
-    تست Push پاداش‌دار
-</button>
+        <h3>موجودی شما</h3>
 
-<p id="status">در حال اتصال...</p>
+        <div id="coins">0</div>
+
+        <p>🪙 سکه</p>
+
+    </div>
+
+    <div class="card">
+
+        <h3>🎬 تبلیغ Interstitial</h3>
+
+        <p>پاداش: ۱۰ سکه</p>
+
+        <button id="fullButton"
+                class="full"
+                disabled>
+            مشاهده تبلیغ تمام صفحه
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h3>📢 تبلیغ Adexium Push</h3>
+
+        <p>تبلیغ عادی بدون پاداش</p>
+
+        <button id="pushButton"
+                class="push"
+                disabled>
+            مشاهده تبلیغ Push
+        </button>
+
+    </div>
+
+    <div class="card" id="status">
+        ⏳ در حال اتصال...
+    </div>
+
+    <small>موجودی سکه آزمایشی است.</small>
+
+</div>
 
 <script>
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const DEBUG = true;
+    // شناسه تبلیغ تمام صفحه
+
+    const INTERSTITIAL_ID =
+        "2aeda7fe-3afd-4ef4-85bd-c3c25cdfc0b6";
+
+    // شناسه تبلیغ Push
+
+    const PUSH_ID =
+        "6b6fb9fb-5697-4919-9f8d-2e3f9168e00f";
+
+    // false = تبلیغ واقعی
+    // true = تبلیغ آزمایشی
+
+    const DEBUG = false;
+
+    const REWARD = 10;
+
+    // اتصال به تلگرام
 
     const tg = window.Telegram?.WebApp;
 
     tg?.ready();
     tg?.expand();
 
-    const status = document.getElementById("status");
-    const buttons = document.querySelectorAll("button");
+    const user = tg?.initDataUnsafe?.user;
 
-    function message(text) {
-        status.textContent = text;
-        console.log(text);
+    const fullButton =
+        document.getElementById("fullButton");
+
+    const pushButton =
+        document.getElementById("pushButton");
+
+    const status =
+        document.getElementById("status");
+
+    const coinsElement =
+        document.getElementById("coins");
+
+    if (user) {
+
+        document.getElementById("username")
+            .textContent = "سلام " + user.first_name;
+
     }
 
-    function lock(value) {
-        buttons.forEach(b => b.disabled = value);
-    }
+    const storageKey =
+        "adexium_coins_" + (user?.id || "guest");
 
-    lock(true);
-
-    if (!tg?.initData) {
-        message("❌ برنامه را داخل تلگرام باز کنید");
-        return;
-    }
-
-    if (typeof AdexiumWidget === "undefined") {
-        message("❌ SDK بارگذاری نشده است");
-        return;
-    }
+    let coins = 0;
 
     let active = null;
 
-    function createWidget(id, format) {
+    try {
 
-        const widget = new AdexiumWidget({
-            wid: id,
-            adFormat: format,
-            debug: DEBUG
-        });
+        coins = Math.max(
+            0,
+            Number(localStorage.getItem(storageKey)) || 0
+        );
 
-        widget.on("adReceived", (ads) => {
+    } catch (error) {
 
-            if (active !== widget) return;
-
-            message("✅ تبلیغ دریافت شد");
-
-            try {
-                widget.displayAd(ads);
-            } catch (error) {
-                finish("❌ خطای نمایش: " + error.message);
-            }
-
-        });
-
-        widget.on("noAdFound", () => {
-            if (active === widget) {
-                finish("❌ noAdFound: تبلیغ موجود نیست");
-            }
-        });
-
-        widget.on("requestAdError", () => {
-            if (active === widget) {
-                finish("❌ requestAdError: خطای درخواست");
-            }
-        });
-
-        widget.on("adDisplayed", () => {
-            if (active === widget) {
-                message("✅ تبلیغ نمایش داده شد");
-            }
-        });
-
-        widget.on("adPlaybackCompleted", () => {
-            if (active === widget) {
-                message("✅ تماشای تبلیغ کامل شد");
-            }
-        });
-
-        widget.on("adClosed", () => {
-            if (active === widget) {
-                finish("✅ تبلیغ بسته شد");
-            }
-        });
-
-        return widget;
+        console.error(error);
 
     }
 
-    function finish(text) {
-        active = null;
-        message(text);
-        lock(false);
-    }
+    function updateCoins() {
 
-    async function request(widget, format, rewarded) {
-
-        if (active) return;
-
-        active = widget;
-
-        lock(true);
-
-        message("⏳ در حال دریافت تبلیغ...");
+        coinsElement.textContent =
+            coins.toLocaleString("fa-IR");
 
         try {
 
-            if (rewarded) {
-                await widget.requestRewardedAd(format);
-            } else {
-                await widget.requestAd(format);
-            }
+            localStorage.setItem(
+                storageKey,
+                String(coins)
+            );
 
         } catch (error) {
 
-            if (active === widget) {
-                finish("❌ " + error.message);
-            }
+            console.error(error);
 
         }
 
     }
 
-    try {
+    updateCoins();
 
-        const full = createWidget(
-            "2aeda7fe-3afd-4ef4-85bd-c3c25cdfc0b6",
-            "interstitial"
-        );
+    // نمایش پیام
 
-        const push = createWidget(
-            "6b6fb9fb-5697-4919-9f8d-2e3f9168e00f",
-            "push-like"
-        );
+    function message(text, type = "") {
 
-        document.getElementById("fullNormal").onclick =
-            () => request(full, "interstitial", false);
+        status.textContent = text;
 
-        document.getElementById("fullReward").onclick =
-            () => request(full, "interstitial", true);
+        status.className = "card " + type;
 
-        document.getElementById("pushNormal").onclick =
-            () => request(push, "push-like", false);
+        console.log(text);
 
-        document.getElementById("pushReward").onclick =
-            () => request(push, "push-like", true);
+    }
+
+    // قفل دکمه ها
+
+    function lock(value) {
+
+        fullButton.disabled = value;
+
+        pushButton.disabled = value;
+
+    }
+
+    // پایان تبلیغ
+
+    function finish(text, type = "") {
+
+        active = null;
 
         lock(false);
 
-        message("✅ آماده تست تبلیغات");
+        message(text, type);
+
+    }
+
+    lock(true);
+
+    // بررسی تلگرام
+
+    if (!tg?.initData) {
+
+        message(
+            "❌ برنامه را داخل تلگرام باز کنید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    // بررسی SDK
+
+    if (typeof AdexiumWidget === "undefined") {
+
+        message(
+            "❌ اسکریپت Adexium بارگذاری نشد.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    try {
+
+        // تبلیغ Interstitial
+
+        const fullWidget = new AdexiumWidget({
+
+            wid: INTERSTITIAL_ID,
+
+            adFormat: "interstitial",
+
+            debug: DEBUG
+
+        });
+
+        // تبلیغ Push
+
+        const pushWidget = new AdexiumWidget({
+
+            wid: PUSH_ID,
+
+            adFormat: "push-like",
+
+            debug: DEBUG
+
+        });
+
+        // مدیریت رویدادهای تبلیغات
+
+        function setupWidget(widget) {
+
+            // دریافت تبلیغ
+
+            widget.on("adReceived", (ads) => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.adId) return;
+
+                if (!ads?.length || !ads[0]?.id) {
+
+                    finish(
+                        "❌ تبلیغی برای نمایش پیدا نشد.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+                active.adId = ads[0].id;
+
+                message("✅ تبلیغ دریافت شد...");
+
+                try {
+
+                    widget.displayAd(ads);
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    finish(
+                        "❌ خطا در نمایش تبلیغ: " +
+                        error.message,
+                        "error"
+                    );
+
+                }
+
+            });
+
+            // نبود تبلیغ
+
+            widget.on("noAdFound", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.displayed) return;
+
+                finish(
+                    "❌ noAdFound: فعلاً تبلیغ موجود نیست.",
+                    "error"
+                );
+
+            });
+
+            // خطای درخواست
+
+            widget.on("requestAdError", (error) => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.displayed) return;
+
+                console.error("Adexium error:", error);
+
+                finish(
+                    "❌ requestAdError: خطا در دریافت تبلیغ.",
+                    "error"
+                );
+
+            });
+
+            // نمایش تبلیغ
+
+            widget.on("adDisplayed", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (!active.adId) return;
+
+                active.displayed = true;
+
+                message("🎬 تبلیغ در حال نمایش است...");
+
+            });
+
+            // تکمیل تماشای تبلیغ
+
+            widget.on("adPlaybackCompleted", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (!active.displayed) return;
+
+                // تبلیغ عادی پاداش ندارد
+
+                if (!active.rewardedMode) return;
+
+                // جلوگیری از پاداش تکراری
+
+                if (active.rewardGiven) return;
+
+                active.rewardGiven = true;
+
+                if (DEBUG) {
+
+                    message(
+                        "✅ تبلیغ آزمایشی تکمیل شد.",
+                        "success"
+                    );
+
+                    return;
+
+                }
+
+                coins += REWARD;
+
+                updateCoins();
+
+                message(
+                    "✅ ۱۰ سکه دریافت کردید.",
+                    "success"
+                );
+
+            });
+
+            // بسته شدن تبلیغ
+
+            widget.on("adClosed", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.rewardedMode) {
+
+                    if (active.rewardGiven) {
+
+                        finish(
+                            DEBUG
+                                ? "✅ تست تبلیغ موفق بود."
+                                : "✅ پاداش شما ثبت شد.",
+                            "success"
+                        );
+
+                    } else {
+
+                        finish(
+                            "⚠️ تبلیغ کامل مشاهده نشد."
+                        );
+
+                    }
+
+                } else {
+
+                    finish(
+                        "✅ تبلیغ Push بسته شد.",
+                        "success"
+                    );
+
+                }
+
+            });
+
+        }
+
+        setupWidget(fullWidget);
+
+        setupWidget(pushWidget);
+
+        // تابع درخواست تبلیغ
+
+        async function showAd(
+            widget,
+            format,
+            rewardedMode
+        ) {
+
+            if (active) return;
+
+            const request = {
+
+                widget: widget,
+
+                rewardedMode: rewardedMode,
+
+                rewardGiven: false,
+
+                displayed: false,
+
+                adId: null
+
+            };
+
+            active = request;
+
+            lock(true);
+
+            message("⏳ در حال دریافت تبلیغ...");
+
+            try {
+
+                if (rewardedMode) {
+
+                    // تبلیغ پاداش دار
+
+                    await widget.requestRewardedAd(format);
+
+                } else {
+
+                    // تبلیغ عادی
+
+                    await widget.requestAd(format);
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                if (
+                    active === request &&
+                    !request.displayed
+                ) {
+
+                    finish(
+                        "❌ خطا: " +
+                        (error?.message || "درخواست ناموفق"),
+                        "error"
+                    );
+
+                }
+
+            }
+
+        }
+
+        // دکمه تبلیغ تمام صفحه پاداش دار
+
+        fullButton.onclick = () => {
+
+            showAd(
+                fullWidget,
+                "interstitial",
+                true
+            );
+
+        };
+
+        // دکمه تبلیغ Push عادی
+
+        pushButton.onclick = () => {
+
+            showAd(
+                pushWidget,
+                "push-like",
+                false
+            );
+
+        };
+
+        lock(false);
+
+        message(
+            DEBUG
+                ? "✅ حالت آزمایشی فعال است."
+                : "✅ شبکه تبلیغاتی آماده است.",
+            "success"
+        );
 
     } catch (error) {
 
-        message("❌ خطای راه‌اندازی: " + error.message);
+        console.error(error);
+
+        lock(true);
+
+        message(
+            "❌ خطای راه اندازی: " + error.message,
+            "error"
+        );
 
     }
 
 });
 
 </script>
+
 </body>
 </html>
