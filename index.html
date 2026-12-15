@@ -1,492 +1,574 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coin Rewards Pro</title>
 
-<!-- ===== SDK های تبلیغاتی ===== -->
-<!-- 1. Monetag SDK -->
-<script src="//libtl.com/sdk.js" data-zone="11245827" data-sdk="show_11245827"></script>
+<title>Adexium Rewards</title>
 
-<!-- 2. Adexora SDK -->
-<script src="https://adexora.com/cdn/ads.js?id=2126"></script>
-
-<!-- 3. OnClckVd (TMA In-Stream Ad) SDK -->
-<script src="https://js.onclckvd.com/in-stream-ad-admanager/tma.js"></script>
-
-<!-- 5. GigaPub SDK -->
-<script src="https://ad.gigapub.tech/script?id=7188"></script>
-
-<!-- 6. TowerAds SDK -->
-<script src="https://uslads.com/sdk/tower-ads-v4.js"></script>
-
-<!-- ===== Telegram Mini App (طبق مستندات رسمی) ===== -->
-<!-- اتصال Telegram WebApp (طبق مستندات core.telegram.org) -->
 <script src="https://telegram.org/js/telegram-web-app.js?56"></script>
 
-<!-- 8. Adexium SDK (تبلیغ interstitial خودکار) -->
-<script type="text/javascript" src="https://cdn.tgads.space/assets/js/adexium-widget.min.js"></script>
-<script type="text/javascript">
-    document.addEventListener('DOMContentLoaded', () => {
-        const adexiumWidget = new AdexiumWidget({wid: '2aeda7fe-3afd-4ef4-85bd-c3c25cdfc0b6', adFormat: 'interstitial'});
-        adexiumWidget.autoMode();
-    });
-</script>
-
-<!-- 9. Adexium SDK (تبلیغ push-like با دکمه دستی) -->
-<script type="text/javascript">
-    let adexiumPushWidget = null;
-    document.addEventListener('DOMContentLoaded', () => {
-        adexiumPushWidget = new AdexiumWidget({wid: '6b6fb9fb-5697-4919-9f8d-2e3f9168e00f', adFormat: 'push-like'});
-
-        adexiumPushWidget.on('adReceived', (ad) => {
-            adexiumPushWidget.displayAd(ad);
-        });
-
-        adexiumPushWidget.on('noAdFound', () => {
-            window.showNotification && window.showNotification("❌ تبلیغی برای نمایش پیدا نشد");
-        });
-
-        adexiumPushWidget.on('adPlaybackCompleted', () => {
-            window.addReward && window.addReward(7);
-        });
-    });
-</script>
-
-<!-- 7. RichAds SDK -->
-<script src="https://richinfo.co/richpartners/telegram/js/tg-ob.js"></script>
-<script>
-  window.richadsController = new TelegramAdsController();
-  window.richadsController.initialize({
-    pubId: "1016530",
-    appId: "8510",
-  });
-</script>
-
-<!-- 10. AdsGalaxy SDK -->
-<script src="https://app.adsgalaxy.online/sdk.js?id=71"></script>
+<script src="https://cdn.tgads.space/assets/js/adexium-widget.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;font-family:tahoma,sans-serif;background:#0f172a;color:white;min-height:100vh}
-.container{max-width:500px;margin:auto}
-.header{text-align:center;margin-bottom:20px}
-.header h1{background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.balance-card,.ad-card{background:#1e293b;border-radius:20px;padding:20px;margin-bottom:15px;border:1px solid #334155;transition:0.3s}
-.ad-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.3)}
-.balance{text-align:center;font-size:40px;font-weight:bold}
-.stats{text-align:center;margin-top:10px;color:#cbd5e1}
-.btn{width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:bold;cursor:pointer;transition:0.2s;color:white}
-.btn:hover{opacity:0.85;transform:scale(0.98)}
-.btn:active{transform:scale(0.95)}
-.reward{background:linear-gradient(135deg,#2563eb,#3b82f6)}
-.popup{background:linear-gradient(135deg,#16a34a,#22c55e)}
-.adexora{background:linear-gradient(135deg,#ea580c,#f97316)}
-.onclicka{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
-.gigapub{background:linear-gradient(135deg,#ec4899,#f472b6)}
-.towerads{background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
-.richads{background:linear-gradient(135deg,#7c3aed,#a855f7)}
-.adexium{background:linear-gradient(135deg,#059669,#10b981)}
-.adsgalaxy{background:linear-gradient(135deg,#facc15,#eab308)}
-.reset-btn{background:linear-gradient(135deg,#dc2626,#ef4444);color:white;margin-top:10px}
-.footer{text-align:center;margin-top:20px;color:#94a3b8;font-size:14px}
-.coin-animation{display:inline-block;transition:transform 0.3s}
-.coin-animation.bounce{animation:bounce 0.5s}
-@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
-.notification{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1e293b;padding:12px 24px;border-radius:12px;border:1px solid #334155;z-index:1000;display:none;min-width:200px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
-.notification.show{display:block;animation:slideDown 0.3s}
-@keyframes slideDown{from{top:-50px;opacity:0}to{top:20px;opacity:1}}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #101827;
+    color: white;
+    font-family: Tahoma, Arial, sans-serif;
+    text-align: center;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.card {
+    background: #1d293b;
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+#coins {
+    font-size: 45px;
+    color: #ffcc00;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.interstitial {
+    background: #059669;
+}
+
+.push {
+    background: #2563eb;
+}
+
+#status {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.success {
+    color: #4ade80 !important;
+}
+
+.error {
+    color: #f87171 !important;
+}
+
 </style>
 </head>
+
 <body>
+
 <div class="container">
-<div class="header"><h1>💰 Coin Rewards Pro</h1></div>
 
-<div class="balance-card">
-<div class="balance">🪙 <span id="coins" class="coin-animation">0</span></div>
-<div class="stats">تبلیغات دیده شده: <span id="adsSeen">0</span></div>
-<div class="stats">سکه‌های کل: <span id="totalCoins">0</span></div>
-</div>
+    <h2>💎 Adexium Rewards</h2>
 
-<div class="ad-card">
-<h3>🗼 تبلیغ جایزه‌ای TowerAds</h3>
-<p>پاداش: 10 سکه</p>
-<button class="btn towerads" onclick="watchTowerAd()">مشاهده تبلیغ TowerAds</button>
-</div>
+    <p id="username">خوش آمدید</p>
 
-<div class="ad-card">
-<h3>🎥 تبلیغ جایزه‌ای Monetag</h3>
-<p>پاداش: 10 سکه</p>
-<button class="btn reward" onclick="watchRewardedAd()">مشاهده تبلیغ</button>
-</div>
+    <div class="card">
 
-<div class="ad-card">
-<h3>🪟 تبلیغ پاپ‌آپ Monetag</h3>
-<p>پاداش: 5 سکه</p>
-<button class="btn popup" onclick="watchPopupAd()">نمایش پاپ‌آپ</button>
-</div>
+        <h3>موجودی شما</h3>
 
-<div class="ad-card">
-<h3>🔥 تبلیغ Adexora</h3>
-<p>پاداش: 8 سکه</p>
-<button class="btn adexora" onclick="watchAdexoraAd()">مشاهده تبلیغ Adexora</button>
-</div>
+        <div id="coins">0</div>
 
-<div class="ad-card">
-<h3>🚀 تبلیغ OnClckVd</h3>
-<p>پاداش: 12 سکه</p>
-<button class="btn onclicka" onclick="watchOnClckVdAd()">مشاهده تبلیغ OnClckVd</button>
-</div>
+        <p>🪙 سکه</p>
 
-<div class="ad-card">
-<h3>💎 تبلیغ GigaPub</h3>
-<p>پاداش: 15 سکه</p>
-<button class="btn gigapub" onclick="watchGigaPubAd()">مشاهده تبلیغ GigaPub</button>
-</div>
+    </div>
 
-<div class="ad-card">
-<h3>⭐ تبلیغ ویدیویی RichAds</h3>
-<p>پاداش: 10 سکه</p>
-<button class="btn richads" onclick="watchRichAd()">مشاهده تبلیغ RichAds</button>
-</div>
+    <div class="card">
 
-<div class="ad-card">
-<h3>🎯 تبلیغ Adexium (خودکار)</h3>
-<p>این تبلیغ به‌صورت خودکار (autoMode) در زمان مناسب نمایش داده می‌شود و نیازی به دکمه ندارد.</p>
-</div>
+        <h3>🎬 Adexium Interstitial</h3>
 
-<div class="ad-card">
-<h3>📢 تبلیغ Adexium (Push)</h3>
-<p>پاداش: 7 سکه</p>
-<button class="btn adexium" onclick="watchAdexiumPushAd()">مشاهده تبلیغ Push</button>
-</div>
+        <p>پاداش: ۱۰ سکه</p>
 
-<div class="ad-card">
-<h3>🌌 تبلیغ AdsGalaxy</h3>
-<p>پاداش: 10 سکه</p>
-<button class="btn adsgalaxy" onclick="watchAdsGalaxyAd()">مشاهده تبلیغ AdsGalaxy</button>
-</div>
+        <button id="fullButton"
+                class="interstitial"
+                disabled>
+            مشاهده تبلیغ تمام صفحه
+        </button>
 
-<button class="btn reset-btn" onclick="resetData()">🔄 Reset</button>
+    </div>
 
-<div class="footer">Monetag + Adexora + OnClckVd + GigaPub + TowerAds + RichAds + Adexium + AdsGalaxy</div>
+    <div class="card">
+
+        <h3>📢 Adexium Push</h3>
+
+        <p>پاداش: ۷ سکه</p>
+
+        <button id="pushButton"
+                class="push"
+                disabled>
+            مشاهده تبلیغ Push
+        </button>
+
+    </div>
+
+    <div class="card" id="status">
+        ⏳ در حال اتصال به شبکه تبلیغاتی...
+    </div>
+
+    <small>سکه‌ها آزمایشی هستند.</small>
+
 </div>
 
 <script>
-// ================================================
-// داده‌ها
-// ================================================
-let coins = Number(localStorage.getItem("coins")) || 0;
-let adsSeen = Number(localStorage.getItem("adsSeen")) || 0;
-let totalCoins = Number(localStorage.getItem("totalCoins")) || 0;
 
-function saveData() {
-    localStorage.setItem("coins", coins);
-    localStorage.setItem("adsSeen", adsSeen);
-    localStorage.setItem("totalCoins", totalCoins);
-}
+document.addEventListener("DOMContentLoaded", () => {
 
-function updateUI() {
-    document.getElementById("coins").innerText = coins;
-    document.getElementById("adsSeen").innerText = adsSeen;
-    document.getElementById("totalCoins").innerText = totalCoins;
-}
+    // شناسه تبلیغ تمام صفحه
 
-function addReward(amount) {
-    coins += amount;
-    totalCoins += amount;
-    adsSeen++;
-    saveData();
-    updateUI();
-    animateCoin();
-    showNotification(`✅ ${amount} سکه دریافت کردی 🎉`);
-}
+    const INTERSTITIAL_ID =
+        "2aeda7fe-3afd-4ef4-85bd-c3c25cdfc0b6";
 
-function animateCoin() {
-    const coin = document.getElementById("coins");
-    coin.classList.remove("bounce");
-    setTimeout(() => coin.classList.add("bounce"), 10);
-}
+    // شناسه تبلیغ Push
 
-function showNotification(message) {
-    const notif = document.createElement('div');
-    notif.className = 'notification show';
-    notif.textContent = message;
-    document.body.appendChild(notif);
-    setTimeout(() => {
-        notif.classList.remove('show');
-        setTimeout(() => notif.remove(), 300);
-    }, 2000);
-}
+    const PUSH_ID =
+        "6b6fb9fb-5697-4919-9f8d-2e3f9168e00f";
 
-updateUI();
+    // حالت تست
 
-// ================================================
-// تابع کمکی برای بررسی وجود SDK
-// ================================================
-function isReady(sdkName, checkFn) {
-    if (typeof checkFn === 'function') {
-        return true;
-    } else {
-        console.warn(`⚠️ ${sdkName} در دسترس نیست`);
-        return false;
+    const DEBUG = false;
+
+    // اتصال به تلگرام
+
+    const tg = window.Telegram?.WebApp;
+
+    tg?.ready();
+    tg?.expand();
+
+    const user = tg?.initDataUnsafe?.user;
+
+    if (user) {
+
+        document.getElementById("username")
+            .textContent = "سلام " + user.first_name;
+
     }
-}
 
-// ================================================
-// 1. تبلیغ جایزه‌ای Monetag
-// ================================================
-function watchRewardedAd() {
-    if (isReady('Monetag', show_11245827)) {
-        try {
-            show_11245827()
-                .then(() => addReward(10))
-                .catch(() => showNotification("❌ تبلیغ نمایش داده نشد"));
-        } catch (e) {
-            showNotification("❌ خطا در نمایش تبلیغ");
-        }
-    } else {
-        showNotification("❌ SDK Monetag بارگذاری نشده");
-    }
-}
+    const fullButton =
+        document.getElementById("fullButton");
 
-// ================================================
-// 2. تبلیغ پاپ‌آپ Monetag
-// ================================================
-function watchPopupAd() {
-    if (isReady('Monetag', show_11245827)) {
-        try {
-            show_11245827('pop')
-                .then(() => addReward(5))
-                .catch(() => showNotification("❌ خطا در نمایش تبلیغ پاپ‌آپ"));
-        } catch (e) {
-            showNotification("❌ خطا در نمایش تبلیغ");
-        }
-    } else {
-        showNotification("❌ SDK Monetag بارگذاری نشده");
-    }
-}
+    const pushButton =
+        document.getElementById("pushButton");
 
-// ================================================
-// 3. تبلیغ Adexora
-// ================================================
-function watchAdexoraAd() {
-    if (isReady('Adexora', window.showAdexora)) {
-        try {
-            window.showAdexora()
-                .then(() => addReward(8))
-                .catch((e) => {
-                    console.error(e);
-                    showNotification("❌ خطا در نمایش تبلیغ Adexora");
-                });
-        } catch (e) {
-            showNotification("❌ خطا در نمایش تبلیغ");
-        }
-    } else {
-        showNotification("❌ SDK Adexora بارگذاری نشده");
-    }
-}
+    const status =
+        document.getElementById("status");
 
-// ================================================
-// 4. تبلیغ OnClckVd (In-Stream Ad)
-// ================================================
-let onClckVdShow = null;
-let onClckVdReady = false;
+    const coinsElement =
+        document.getElementById("coins");
 
-function initOnClckVd(attemptsLeft) {
-    if (typeof window.initCdTma !== 'function') {
-        if (attemptsLeft > 0) {
-            // اسکریپت هنوز لود نشده، دوباره امتحان کن
-            setTimeout(() => initOnClckVd(attemptsLeft - 1), 500);
-        } else {
-            console.warn('⚠️ initCdTma هیچ‌وقت در دسترس قرار نگرفت - اسکریپت SDK لود نشد');
-        }
-        return;
-    }
-    window.initCdTma({ id: '452611' })
-        .then((show) => {
-            onClckVdShow = show;
-            onClckVdReady = true;
-            console.log('✅ OnClckVd آماده شد');
-        })
-        .catch((e) => {
-            console.warn('⚠️ initCdTma اجرا شد ولی خطا داد', e);
-        });
-}
+    const storageKey =
+        "adexium_coins_" + (user?.id || "guest");
 
-// شروع تلاش برای init (حداکثر 10 بار هر نیم ثانیه = 5 ثانیه صبر)
-initOnClckVd(10);
+    let coins = 0;
 
-function watchOnClckVdAd() {
-    if (typeof window.initCdTma !== 'function') {
-        showNotification("❌ اسکریپت OnClckVd لود نشد (احتمالاً ادبلاکر یا اتصال)");
-        console.error('window.initCdTma تعریف نشده - چک کن اسکریپت tma.js لود شده باشه (Network tab)');
-        return;
-    }
-    if (!onClckVdReady || typeof onClckVdShow !== 'function') {
-        showNotification("❌ SDK OnClckVd هنوز آماده نیست، چند ثانیه صبر کن");
-        return;
-    }
-    onClckVdShow()
-        .then(() => {
-            console.log('tma ad played');
-            addReward(12);
-        })
-        .catch((e) => {
-            console.log(e);
-            showNotification("❌ خطا در نمایش تبلیغ OnClckVd");
-        });
-}
+    let active = null;
 
-// ================================================
-// 5. تبلیغ GigaPub
-// ================================================
-function watchGigaPubAd() {
-    if (isReady('GigaPub', window.showGiga)) {
-        try {
-            window.showGiga()
-                .then(() => addReward(15))
-                .catch((e) => {
-                    console.error('GigaPub Error:', e);
-                    showNotification("❌ خطا در نمایش تبلیغ GigaPub");
-                });
-        } catch (e) {
-            console.error(e);
-            showNotification("❌ خطا در نمایش تبلیغ");
-        }
-    } else {
-        showNotification("❌ SDK GigaPub بارگذاری نشده");
-    }
-}
-
-// ================================================
-// 6. تبلیغ جایزه‌ای TowerAds
-// ================================================
-let towerAdsInstance = null;
-
-function initTowerAds() {
-    if (typeof TowerAds === 'undefined') {
-        console.warn('⚠️ TowerAds SDK در دسترس نیست');
-        return null;
-    }
-    if (!towerAdsInstance) {
-        towerAdsInstance = new TowerAds({
-            apiKey: "13bff728acb4b3a96140f5a89610308d",
-            placementId: "plc_25529b316647a540",
-
-            onRewardEarned(reward) {
-                console.log("TowerAds reward:", reward);
-                addReward(10);
-            },
-
-            onError(error) {
-                console.error("TowerAds error:", error);
-                showNotification("❌ خطا در نمایش تبلیغ TowerAds");
-            }
-        });
-    }
-    return towerAdsInstance;
-}
-
-async function watchTowerAd() {
-    const ads = initTowerAds();
-    if (!ads) {
-        showNotification("❌ SDK TowerAds بارگذاری نشده");
-        return;
-    }
     try {
-        await ads.loadAndShow();
+
+        coins = Math.max(
+            0,
+            Number(localStorage.getItem(storageKey)) || 0
+        );
+
     } catch (error) {
-        console.error("TowerAds show error:", error);
-        showNotification("❌ خطا در نمایش تبلیغ TowerAds");
-    }
-}
 
-// ================================================
-// 7. تبلیغ ویدیویی RichAds
-// ================================================
-function watchRichAd() {
-    if (!window.richadsController) {
-        showNotification("❌ SDK RichAds بارگذاری نشده");
-        return;
-    }
-    richadsController.triggerInterstitialVideo()
-        .then((result) => {
-            console.log("RichAds result:", result);
-            addReward(10);
-        })
-        .catch((result) => {
-            console.log("RichAds error:", result);
-            showNotification("❌ تبلیغ RichAds نمایش داده نشد");
-        });
-}
+        console.error(error);
 
-// ================================================
-// 8. تبلیغ Adexium (Push-like, دستی)
-// ================================================
-function watchAdexiumPushAd() {
-    if (typeof adexiumPushWidget === 'undefined' || !adexiumPushWidget) {
-        showNotification("❌ SDK Adexium بارگذاری نشده");
-        return;
     }
+
+    function updateCoins() {
+
+        coinsElement.textContent =
+            coins.toLocaleString("fa-IR");
+
+        try {
+
+            localStorage.setItem(
+                storageKey,
+                String(coins)
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+    updateCoins();
+
+    // نمایش پیام
+
+    function showStatus(message, type = "") {
+
+        status.textContent = message;
+
+        status.className = "card " + type;
+
+    }
+
+    // قفل کردن دکمه ها
+
+    function lockButtons(value) {
+
+        fullButton.disabled = value;
+
+        pushButton.disabled = value;
+
+    }
+
+    // پایان نمایش تبلیغ
+
+    function finish(message, type = "") {
+
+        active = null;
+
+        lockButtons(false);
+
+        showStatus(message, type);
+
+    }
+
+    // بررسی محیط تلگرام
+
+    if (!tg?.initData) {
+
+        showStatus(
+            "❌ مینی اپ را داخل تلگرام باز کنید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    // بررسی بارگذاری SDK
+
+    if (typeof AdexiumWidget === "undefined") {
+
+        showStatus(
+            "❌ اسکریپت Adexium بارگذاری نشد.",
+            "error"
+        );
+
+        return;
+
+    }
+
     try {
-        adexiumPushWidget.requestAd('push-like');
-    } catch (e) {
-        console.error('Adexium error:', e);
-        showNotification("❌ خطا در نمایش تبلیغ Adexium");
-    }
-}
 
-// ================================================
-// 9. تبلیغ AdsGalaxy
-// ================================================
-function watchAdsGalaxyAd() {
-    if (!isReady('AdsGalaxy', window.showAdsGalaxy)) {
-        showNotification("❌ SDK AdsGalaxy بارگذاری نشده");
-        return;
-    }
-    window.showAdsGalaxy()
-        .then((result) => {
-            console.log('AdsGalaxy result:', result);
-            // result.request_id قابل ارسال به بک‌اند برای تطبیق با کال‌بک تایید شده است.
-            // پاداش‌های واقعی/قابل برداشت را فقط از طریق کال‌بک سمت سرور credit کن.
-            addReward(10);
-        })
-        .catch((error) => {
-            console.log(error && error.code, error && error.message);
-            if (error && error.code === "NO_FILL") {
-                showNotification("❌ تبلیغی موجود نیست");
-            } else if (error && error.code === "INVALID_INIT_DATA") {
-                showNotification("❌ این اپ باید داخل تلگرام باز شود");
-            } else {
-                showNotification("❌ خطا در نمایش تبلیغ AdsGalaxy");
-            }
+        // ساخت تبلیغ تمام صفحه
+
+        const interstitialWidget = new AdexiumWidget({
+
+            wid: INTERSTITIAL_ID,
+
+            adFormat: "interstitial",
+
+            debug: DEBUG
+
         });
-}
 
-// ================================================
-// Reset data
-// ================================================
-function resetData() {
-    if (confirm("آیا مطمئنی می‌خوای همه داده‌ها رو پاک کنی؟")) {
-        coins = 0;
-        adsSeen = 0;
-        totalCoins = 0;
-        saveData();
-        updateUI();
-        showNotification("🔄 داده‌ها بازنشانی شدند");
+        // ساخت تبلیغ Push
+
+        const pushWidget = new AdexiumWidget({
+
+            wid: PUSH_ID,
+
+            adFormat: "push-like",
+
+            debug: DEBUG
+
+        });
+
+        // مدیریت رویدادهای تبلیغات
+
+        function setupWidget(widget) {
+
+            // تبلیغ دریافت شد
+
+            widget.on("adReceived", (ads) => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.adId) return;
+
+                if (!ads?.length || !ads[0]?.id) {
+
+                    finish(
+                        "❌ تبلیغی برای نمایش پیدا نشد.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+                active.adId = ads[0].id;
+
+                try {
+
+                    widget.displayAd(ads);
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    finish(
+                        "❌ خطا در نمایش تبلیغ.",
+                        "error"
+                    );
+
+                }
+
+            });
+
+            // نبود تبلیغ
+
+            widget.on("noAdFound", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.displayed) return;
+
+                finish(
+                    "❌ فعلاً تبلیغی برای شما موجود نیست.",
+                    "error"
+                );
+
+            });
+
+            // خطای درخواست تبلیغ
+
+            widget.on("requestAdError", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (active.displayed) return;
+
+                finish(
+                    "❌ خطا در ارتباط با سرور تبلیغاتی.",
+                    "error"
+                );
+
+            });
+
+            // تبلیغ نمایش داده شد
+
+            widget.on("adDisplayed", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (!active.adId) return;
+
+                active.displayed = true;
+
+                showStatus(
+                    "⏳ تبلیغ در حال نمایش است..."
+                );
+
+            });
+
+            // تماشای کامل تبلیغ
+
+            widget.on("adPlaybackCompleted", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (!active.displayed) return;
+
+                if (active.rewarded) return;
+
+                active.rewarded = true;
+
+                coins += active.reward;
+
+                updateCoins();
+
+                showStatus(
+
+                    "✅ " + active.reward +
+                    " سکه به موجودی شما اضافه شد.",
+
+                    "success"
+
+                );
+
+            });
+
+            // بسته شدن تبلیغ
+
+            widget.on("adClosed", () => {
+
+                if (active?.widget !== widget) return;
+
+                if (!active.adId) return;
+
+                if (active.rewarded) {
+
+                    finish(
+                        "✅ پاداش شما ثبت شد.",
+                        "success"
+                    );
+
+                } else {
+
+                    finish(
+                        "⚠️ تبلیغ کامل مشاهده نشد.",
+                        "error"
+                    );
+
+                }
+
+            });
+
+        }
+
+        // فعال کردن رویدادهای هر دو تبلیغ
+
+        setupWidget(interstitialWidget);
+
+        setupWidget(pushWidget);
+
+        // تابع درخواست تبلیغ
+
+        async function showAd(widget, format, reward) {
+
+            if (active) return;
+
+            const request = {
+
+                widget: widget,
+
+                reward: reward,
+
+                displayed: false,
+
+                rewarded: false,
+
+                adId: null
+
+            };
+
+            active = request;
+
+            lockButtons(true);
+
+            showStatus(
+                "⏳ در حال دریافت تبلیغ..."
+            );
+
+            try {
+
+                await widget.requestRewardedAd(format);
+
+            } catch (error) {
+
+                console.error(error);
+
+                if (active === request &&
+                    !request.displayed) {
+
+                    finish(
+                        "❌ دریافت تبلیغ ناموفق بود.",
+                        "error"
+                    );
+
+                }
+
+            }
+
+        }
+
+        // دکمه تبلیغ تمام صفحه
+
+        fullButton.onclick = () => {
+
+            showAd(
+
+                interstitialWidget,
+
+                "interstitial",
+
+                10
+
+            );
+
+        };
+
+        // دکمه تبلیغ Push
+
+        pushButton.onclick = () => {
+
+            showAd(
+
+                pushWidget,
+
+                "push-like",
+
+                7
+
+            );
+
+        };
+
+        lockButtons(false);
+
+        showStatus(
+
+            "✅ هر دو شبکه تبلیغاتی آماده درخواست هستند.",
+
+            "success"
+
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        lockButtons(true);
+
+        showStatus(
+            "❌ خطا در راه اندازی Adexium.",
+            "error"
+        );
+
     }
-}
 
-// ================================================
-// اطلاع‌رسانی به Telegram که Mini App آماده است
-// ================================================
-if (window.Telegram && window.Telegram.WebApp) {
-    window.Telegram.WebApp.ready();
-    console.log('✅ Telegram Mini App آماده شد');
-}
+});
+
 </script>
+
 </body>
 </html>
-
